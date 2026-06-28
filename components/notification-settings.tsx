@@ -56,9 +56,13 @@ export function NotificationSettings({
 
   useEffect(() => {
     const saved = localStorage.getItem("darkMode")
+    // Sadece açıkça "true" ise koyu mod aç, yoksa açık (light mode)
     if (saved === "true") {
       setDarkMode(true)
       document.documentElement.classList.add("dark")
+    } else {
+      setDarkMode(false)
+      document.documentElement.classList.remove("dark")
     }
   }, [])
 
