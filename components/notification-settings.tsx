@@ -52,6 +52,7 @@ export function NotificationSettings({
   const [sound, setSound] = useState(true)
   const [vibrate, setVibrate] = useState(true)
   const [preMinutes, setPreMinutes] = useState(15)
+  const [preNotificationEnabled, setPreNotificationEnabled] = useState(true)
   const [darkMode, setDarkMode] = useState(false)
 
   useEffect(() => {
@@ -110,24 +111,29 @@ export function NotificationSettings({
         <Row
           icon={Clock}
           title="Önceden hatırlat"
-          desc={`Vakitten ${preMinutes} dk önce`}
+          desc={preNotificationEnabled ? `Vakitten ${preMinutes} dk önce` : "Kapalı"}
           border
         >
-          <div className="flex gap-1">
-            {[15, 30, 45, 60].map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => setPreMinutes(m)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
-                  preMinutes === m
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-secondary text-muted-foreground"
-                }`}
-              >
-                {m === 60 ? "1 saat" : `${m} dk`}
-              </button>
-            ))}
+          <div className="flex items-center gap-2">
+            <Toggle checked={preNotificationEnabled} onChange={setPreNotificationEnabled} label="Önceden hatırlat" />
+            {preNotificationEnabled && (
+              <div className="flex gap-1">
+                {Array.from({ length: 12 }, (_, i) => (i + 1) * 5).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setPreMinutes(m)}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+                      preMinutes === m
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-secondary text-muted-foreground"
+                    }`}
+                  >
+                    {m === 60 ? "1 saat" : `${m} dk`}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </Row>
       </div>
