@@ -1,0 +1,26 @@
+{
+  "name": "Ezan Vakti - Namaz Vakitleri",
+  "short_name": "Ezan Vakti",
+  "description": "Günlük namaz vakitleri, bir sonraki vakte geri sayım, haftalık takvim ve kıble pusulası.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0ea5e9",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["lifestyle", "utilities"],
+  "screenshots": []
+}
