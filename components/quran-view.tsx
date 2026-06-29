@@ -52,6 +52,9 @@ export function QuranView() {
   const [pendingScroll, setPendingScroll] = useState<number | null>(null)
   const [fontSize, setFontSize] = useState(1.7)
   const [lineHeight, setLineHeight] = useState(2.6)
+  const [pageMode, setPageMode] = useState(false)
+  const [currentPage, setCurrentPage] = useState(0)
+  const [ayahsPerPage, setAyahsPerPage] = useState(15)
 
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -92,15 +95,21 @@ export function QuranView() {
   useEffect(() => {
     const savedFontSize = localStorage.getItem("quranFontSize")
     const savedLineHeight = localStorage.getItem("quranLineHeight")
+    const savedAyahsPerPage = localStorage.getItem("quranAyahsPerPage")
+    const savedPageMode = localStorage.getItem("quranPageMode")
     if (savedFontSize) setFontSize(parseFloat(savedFontSize))
     if (savedLineHeight) setLineHeight(parseFloat(savedLineHeight))
+    if (savedAyahsPerPage) setAyahsPerPage(parseInt(savedAyahsPerPage))
+    if (savedPageMode) setPageMode(savedPageMode === "true")
   }, [])
 
   // Ayarları localStorage'a kaydet
   useEffect(() => {
     localStorage.setItem("quranFontSize", String(fontSize))
     localStorage.setItem("quranLineHeight", String(lineHeight))
-  }, [fontSize, lineHeight])
+    localStorage.setItem("quranAyahsPerPage", String(ayahsPerPage))
+    localStorage.setItem("quranPageMode", String(pageMode))
+  }, [fontSize, lineHeight, ayahsPerPage, pageMode])
 
   // Swipe gesture handling
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -116,12 +125,37 @@ export function QuranView() {
     const swipeThreshold = 50
     const diff = touchStartX.current - touchEndX.current
 
-    if (diff > swipeThreshold) {
-      // Sola kaydır - sonraki sure
-      if (surah < 114) goToSurah(surah + 1)
-    } else if (diff < -swipeThreshold) {
-      // Sağa kaydır - önceki sure
-      if (surah > 1) goToSurah(surah - 1)
+    if (pageMode && detail) {
+      const totalPages = Math.ceil(detail.ayahs.length / ayahsPerPage)
+      
+      if (diff > swipeThreshold) {
+        // Sola kaydır - sonraki sayfa
+        if (currentPage < totalPages - 1) {
+          setCurrentPage(currentPage + 1)
+        } else if (surah < 114) {
+          // Son sayfadaysa ve sonraki sure varsa
+          goToSurah(surah + 1)
+          setCurrentPage(0)
+        }
+      } else if (diff < -swipeThreshold) {
+        // Sağa kaydır - önceki sayfa
+        if (currentPage > 0) {
+          setCurrentPage(currentPage - 1)
+        } else if (surah > 1) {
+          // İlk sayfadaysa ve önceki sure varsa
+          goToSurah(surah - 1)
+          setCurrentPage(0)
+        }
+      }
+    } else {
+      // Sure bazlı geçiş (eski mantık)
+      if (diff > swipeThreshold) {
+        // Sola kaydır - sonraki sure
+        if (surah < 114) goToSurah(surah + 1)
+      } else if (diff < -swipeThreshold) {
+        // Sağa kaydır - önceki sure
+        if (surah > 1) goToSurah(surah - 1)
+      }
     }
   }
 
@@ -152,6 +186,7 @@ export function QuranView() {
   function goToSurah(n: number) {
     setSurah(n)
     setShowList(false)
+    setCurrentPage(0)
     window.scrollTo({ top: 0 })
   }
 
@@ -212,6 +247,19 @@ export function QuranView() {
               className="flex h-9 items-center justify-center rounded-full border border-border bg-card px-3 text-foreground transition-colors hover:bg-secondary"
             >
               <Settings className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setPageMode(!pageMode)}
+              aria-pressed={pageMode}
+              aria-label="Sayfa modu"
+              className={`flex h-9 items-center justify-center rounded-full border px-3 text-xs font-medium transition-colors ${
+                pageMode
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-card text-foreground hover:bg-secondary"
+              }`}
+            >
+              {pageMode ? "Sayfa" : "Süre"}
             </button>
           </div>
         </div>
@@ -327,51 +375,114 @@ export function QuranView() {
             </div>
           ) : (
             /* Mushaf modu — sürekli Arapça */
-            <div
-              className="rounded-3xl border border-border bg-card px-5 py-6 text-justify font-arabic text-foreground"
-              dir="rtl"
-              lang="ar"
-              style={{ fontSize: `${fontSize}rem`, lineHeight: lineHeight }}
-              onTouchStart={handleTouchStart}
-              onTouchEnd={handleTouchEnd}
-            >
-              {detail.ayahs.map((a) => (
-                <span
-                  key={a.number}
-                  ref={(el) => {
-                    if (el) ayahRefs.current.set(a.numberInSurah, el)
-                  }}
-                  onPointerDown={() => startPress(a)}
-                  onPointerUp={endPress}
-                  onPointerLeave={endPress}
-                  onContextMenu={(e) => e.preventDefault()}
-                  className={`select-none rounded-md px-0.5 transition-colors ${
-                    playing === a.numberInSurah
-                      ? "bg-primary/15"
-                      : isBookmarked(a.numberInSurah)
-                        ? "bg-accent/25"
-                        : ""
-                  }`}
+            <>
+              {pageMode ? (
+                /* Sayfa modu */
+                <div
+                  className="rounded-3xl border border-border bg-card px-5 py-6 text-justify font-arabic text-foreground"
+                  dir="rtl"
+                  lang="ar"
+                  style={{ fontSize: `${fontSize}rem`, lineHeight: lineHeight }}
+                  onTouchStart={handleTouchStart}
+                  onTouchEnd={handleTouchEnd}
                 >
-                  <ArabicText ayah={a} colored={tajweedOn} />{" "}
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      save({ surah, ayah: a.numberInSurah })
-                    }}
-                    aria-label={`${a.numberInSurah}. ayete imleç koy`}
-                    className={`mx-0.5 inline-flex h-8 min-w-8 items-center justify-center rounded-full border px-1.5 align-middle text-base font-semibold transition-colors ${
-                      isBookmarked(a.numberInSurah)
-                        ? "border-accent bg-accent text-accent-foreground"
-                        : "border-primary/30 text-primary hover:bg-primary/10"
-                    }`}
-                  >
-                    {toArabicNumber(a.numberInSurah)}
-                  </button>{" "}
-                </span>
-              ))}
-            </div>
+                  {detail.ayahs
+                    .slice(currentPage * ayahsPerPage, (currentPage + 1) * ayahsPerPage)
+                    .map((a) => (
+                      <span
+                        key={a.number}
+                        ref={(el) => {
+                          if (el) ayahRefs.current.set(a.numberInSurah, el)
+                        }}
+                        onPointerDown={() => startPress(a)}
+                        onPointerUp={endPress}
+                        onPointerLeave={endPress}
+                        onContextMenu={(e) => e.preventDefault()}
+                        className={`select-none rounded-md px-0.5 transition-colors ${
+                          playing === a.numberInSurah
+                            ? "bg-primary/15"
+                            : isBookmarked(a.numberInSurah)
+                              ? "bg-accent/25"
+                              : ""
+                        }`}
+                      >
+                        <ArabicText ayah={a} colored={tajweedOn} />{" "}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            save({ surah, ayah: a.numberInSurah })
+                          }}
+                          aria-label={`${a.numberInSurah}. ayete imleç koy`}
+                          className={`mx-0.5 inline-flex h-8 min-w-8 items-center justify-center rounded-full border px-1.5 align-middle text-base font-semibold transition-colors ${
+                            isBookmarked(a.numberInSurah)
+                              ? "border-accent bg-accent text-accent-foreground"
+                              : "border-primary/30 text-primary hover:bg-primary/10"
+                          }`}
+                        >
+                          {toArabicNumber(a.numberInSurah)}
+                        </button>{" "}
+                      </span>
+                    ))}
+                </div>
+              ) : (
+                /* Sürekli mod */
+                <div
+                  className="rounded-3xl border border-border bg-card px-5 py-6 text-justify font-arabic text-foreground"
+                  dir="rtl"
+                  lang="ar"
+                  style={{ fontSize: `${fontSize}rem`, lineHeight: lineHeight }}
+                  onTouchStart={handleTouchStart}
+                  onTouchEnd={handleTouchEnd}
+                >
+                  {detail.ayahs.map((a) => (
+                    <span
+                      key={a.number}
+                      ref={(el) => {
+                        if (el) ayahRefs.current.set(a.numberInSurah, el)
+                      }}
+                      onPointerDown={() => startPress(a)}
+                      onPointerUp={endPress}
+                      onPointerLeave={endPress}
+                      onContextMenu={(e) => e.preventDefault()}
+                      className={`select-none rounded-md px-0.5 transition-colors ${
+                        playing === a.numberInSurah
+                          ? "bg-primary/15"
+                          : isBookmarked(a.numberInSurah)
+                            ? "bg-accent/25"
+                            : ""
+                      }`}
+                    >
+                      <ArabicText ayah={a} colored={tajweedOn} />{" "}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          save({ surah, ayah: a.numberInSurah })
+                        }}
+                        aria-label={`${a.numberInSurah}. ayete imleç koy`}
+                        className={`mx-0.5 inline-flex h-8 min-w-8 items-center justify-center rounded-full border px-1.5 align-middle text-base font-semibold transition-colors ${
+                          isBookmarked(a.numberInSurah)
+                            ? "border-accent bg-accent text-accent-foreground"
+                            : "border-primary/30 text-primary hover:bg-primary/10"
+                        }`}
+                      >
+                        {toArabicNumber(a.numberInSurah)}
+                      </button>{" "}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {/* Sayfa göstergesi (sadece sayfa modunda) */}
+              {pageMode && (
+                <div className="mt-3 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+                  <span>Sayfa {currentPage + 1}</span>
+                  <span>/</span>
+                  <span>{Math.ceil(detail.ayahs.length / ayahsPerPage)}</span>
+                </div>
+              )}
+            </>
           )}
 
           {/* Sure gezinme */}
@@ -463,6 +574,26 @@ export function QuranView() {
                 </div>
               </div>
 
+              {/* Sayfa Başına Ayet Sayısı */}
+              <div>
+                <label className="mb-2 block text-sm font-medium text-foreground">
+                  Sayfa Başına Ayet: {ayahsPerPage}
+                </label>
+                <input
+                  type="range"
+                  min="5"
+                  max="30"
+                  step="1"
+                  value={ayahsPerPage}
+                  onChange={(e) => setAyahsPerPage(parseInt(e.target.value))}
+                  className="w-full accent-primary"
+                />
+                <div className="mt-1 flex justify-between text-xs text-muted-foreground">
+                  <span>5</span>
+                  <span>30</span>
+                </div>
+              </div>
+
               {/* Önizleme */}
               <div className="rounded-2xl border border-border bg-muted/50 p-4">
                 <p className="text-center font-arabic text-foreground" dir="rtl" style={{ fontSize: `${fontSize}rem`, lineHeight }}>
@@ -477,6 +608,7 @@ export function QuranView() {
                 onClick={() => {
                   setFontSize(1.7)
                   setLineHeight(2.6)
+                  setAyahsPerPage(15)
                 }}
                 className="w-full rounded-2xl border border-border bg-card py-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
               >
