@@ -55,6 +55,12 @@ export function NotificationSettings({
   const [preNotificationEnabled, setPreNotificationEnabled] = useState(true)
   const [darkMode, setDarkMode] = useState(false)
 
+  // Önceden hatırlat ayarlarını localStorage'a kaydet
+  useEffect(() => {
+    localStorage.setItem("preMinutes", String(preMinutes))
+    localStorage.setItem("preNotificationEnabled", String(preNotificationEnabled))
+  }, [preMinutes, preNotificationEnabled])
+
   useEffect(() => {
     const saved = localStorage.getItem("darkMode")
     // Sadece açıkça "true" ise koyu mod aç, yoksa açık (light mode)

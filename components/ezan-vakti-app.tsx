@@ -14,6 +14,7 @@ import {
 import { cities, getActiveAndNext, type City } from "@/lib/prayer-data"
 import { useTodayTimes } from "@/lib/use-prayer-times"
 import { useWeather } from "@/lib/use-weather"
+import { useServiceWorker, requestNotificationPermission, schedulePrayerNotification } from "@/lib/use-service-worker"
 import { CityPicker } from "@/components/city-picker"
 import { NextPrayerHero } from "@/components/next-prayer-hero"
 import { PrayerList } from "@/components/prayer-list"
@@ -42,13 +43,36 @@ export function EzanVaktiApp() {
   const [tab, setTab] = useState<Tab>("bugun")
   const [now, setNow] = useState(() => new Date())
 
+  const { prayers, hijri, error, isLoading } = useTodayTimes(city, district)
+  const { weather } = useWeather(city, district)
+
+  // Service Worker ve bildirim izni
+  useServiceWorker()
+
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000)
     return () => clearInterval(id)
   }, [])
 
-  const { prayers, hijri, error, isLoading } = useTodayTimes(city, district)
-  const { weather } = useWeather(city, district)
+  // Bildirim izni iste ve vakit bildirimlerini planla
+  useEffect(() => {
+    const requestPermission = async () => {
+      const granted = await requestNotificationPermission()
+      if (granted && prayers) {
+        // Ayarlardan önceden hatırlat süresini al
+        const preMinutesStr = localStorage.getItem("preMinutes")
+        const preEnabled = localStorage.getItem("preNotificationEnabled")
+        const preMinutes = preEnabled === "true" && preMinutesStr ? parseInt(preMinutesStr, 10) : undefined
+
+        // Her vakit için bildirim planla
+        prayers.forEach((prayer) => {
+          schedulePrayerNotification(prayer.name, prayer.time, preMinutes)
+        })
+      }
+    }
+
+    requestPermission()
+  }, [prayers])
   const nowMinutes = now.getHours() * 60 + now.getMinutes()
   const info = useMemo(
     () => (prayers ? getActiveAndNext(prayers, nowMinutes) : null),
