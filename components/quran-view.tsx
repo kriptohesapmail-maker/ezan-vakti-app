@@ -9,8 +9,10 @@ import {
   Info,
   Languages,
   List,
+  Settings,
   Sparkles,
   Volume2,
+  X,
 } from "lucide-react"
 import { useSurahDetail, type Ayah } from "@/lib/use-quran"
 import { useQuranCursor } from "@/lib/use-quran-cursor"
@@ -45,13 +47,18 @@ export function QuranView() {
   const [tajweedOn, setTajweedOn] = useState(false)
   const [showList, setShowList] = useState(false)
   const [showRules, setShowRules] = useState(false)
+  const [showSettings, setShowSettings] = useState(false)
   const [playing, setPlaying] = useState<number | null>(null)
   const [pendingScroll, setPendingScroll] = useState<number | null>(null)
+  const [fontSize, setFontSize] = useState(1.7)
+  const [lineHeight, setLineHeight] = useState(2.6)
 
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const ayahRefs = useRef<Map<number, HTMLElement>>(new Map())
   const initialised = useRef(false)
+  const touchStartX = useRef<number>(0)
+  const touchEndX = useRef<number>(0)
 
   const { detail, error, isLoading } = useSurahDetail(surah)
 
@@ -80,6 +87,43 @@ export function QuranView() {
     audioRef.current?.pause()
     setPlaying(null)
   }, [surah])
+
+  // Ayarları localStorage'dan yükle
+  useEffect(() => {
+    const savedFontSize = localStorage.getItem("quranFontSize")
+    const savedLineHeight = localStorage.getItem("quranLineHeight")
+    if (savedFontSize) setFontSize(parseFloat(savedFontSize))
+    if (savedLineHeight) setLineHeight(parseFloat(savedLineHeight))
+  }, [])
+
+  // Ayarları localStorage'a kaydet
+  useEffect(() => {
+    localStorage.setItem("quranFontSize", String(fontSize))
+    localStorage.setItem("quranLineHeight", String(lineHeight))
+  }, [fontSize, lineHeight])
+
+  // Swipe gesture handling
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.changedTouches[0].screenX
+  }
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    touchEndX.current = e.changedTouches[0].screenX
+    handleSwipe()
+  }
+
+  const handleSwipe = () => {
+    const swipeThreshold = 50
+    const diff = touchStartX.current - touchEndX.current
+
+    if (diff > swipeThreshold) {
+      // Sola kaydır - sonraki sure
+      if (surah < 114) goToSurah(surah + 1)
+    } else if (diff < -swipeThreshold) {
+      // Sağa kaydır - önceki sure
+      if (surah > 1) goToSurah(surah - 1)
+    }
+  }
 
   function playAyah(a: Ayah) {
     const el = audioRef.current
@@ -160,6 +204,14 @@ export function QuranView() {
             >
               <Sparkles className="h-4 w-4" aria-hidden="true" />
               Tecvid
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowSettings(true)}
+              aria-label="Ayarlar"
+              className="flex h-9 items-center justify-center rounded-full border border-border bg-card px-3 text-foreground transition-colors hover:bg-secondary"
+            >
+              <Settings className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -276,9 +328,12 @@ export function QuranView() {
           ) : (
             /* Mushaf modu — sürekli Arapça */
             <div
-              className="rounded-3xl border border-border bg-card px-5 py-6 text-justify font-arabic text-[1.7rem] leading-[2.6] text-foreground"
+              className="rounded-3xl border border-border bg-card px-5 py-6 text-justify font-arabic text-foreground"
               dir="rtl"
               lang="ar"
+              style={{ fontSize: `${fontSize}rem`, lineHeight: lineHeight }}
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
             >
               {detail.ayahs.map((a) => (
                 <span
@@ -350,6 +405,87 @@ export function QuranView() {
         onClose={() => setShowList(false)}
       />
       {showRules && <TajweedRules onClose={() => setShowRules(false)} />}
+      
+      {/* Ayarlar Paneli */}
+      {showSettings && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center">
+          <div className="w-full max-w-md rounded-t-3xl border border-border bg-card p-6 shadow-lg sm:rounded-3xl">
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="text-lg font-semibold text-foreground">Kur'an Ayarları</h3>
+              <button
+                type="button"
+                onClick={() => setShowSettings(false)}
+                aria-label="Kapat"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-secondary text-foreground transition-colors hover:bg-muted"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="space-y-6">
+              {/* Yazı Boyutu */}
+              <div>
+                <label className="mb-2 block text-sm font-medium text-foreground">
+                  Yazı Boyutu: {fontSize.toFixed(1)}rem
+                </label>
+                <input
+                  type="range"
+                  min="1.2"
+                  max="2.5"
+                  step="0.1"
+                  value={fontSize}
+                  onChange={(e) => setFontSize(parseFloat(e.target.value))}
+                  className="w-full accent-primary"
+                />
+                <div className="mt-1 flex justify-between text-xs text-muted-foreground">
+                  <span>Küçük</span>
+                  <span>Büyük</span>
+                </div>
+              </div>
+
+              {/* Satır Yüksekliği */}
+              <div>
+                <label className="mb-2 block text-sm font-medium text-foreground">
+                  Satır Yüksekliği: {lineHeight.toFixed(1)}
+                </label>
+                <input
+                  type="range"
+                  min="1.8"
+                  max="3.5"
+                  step="0.1"
+                  value={lineHeight}
+                  onChange={(e) => setLineHeight(parseFloat(e.target.value))}
+                  className="w-full accent-primary"
+                />
+                <div className="mt-1 flex justify-between text-xs text-muted-foreground">
+                  <span>Sık</span>
+                  <span>Geniş</span>
+                </div>
+              </div>
+
+              {/* Önizleme */}
+              <div className="rounded-2xl border border-border bg-muted/50 p-4">
+                <p className="text-center font-arabic text-foreground" dir="rtl" style={{ fontSize: `${fontSize}rem`, lineHeight }}>
+                  بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+                </p>
+                <p className="mt-2 text-center text-xs text-muted-foreground">Önizleme</p>
+              </div>
+
+              {/* Varsayılanlara Dön */}
+              <button
+                type="button"
+                onClick={() => {
+                  setFontSize(1.7)
+                  setLineHeight(2.6)
+                }}
+                className="w-full rounded-2xl border border-border bg-card py-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+              >
+                Varsayılanlara Dön
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   )
 }
