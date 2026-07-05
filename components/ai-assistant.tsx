@@ -1,7 +1,8 @@
 "use client"
 
 import { useState, useRef, useEffect } from "react"
-import { Send, Bot, User, Sparkles, Lock } from "lucide-react"
+import { Send, Bot, User } from "lucide-react"
+import { GoogleGenerativeAI } from "@google/generative-ai"
 
 interface Message {
   id: string
@@ -14,35 +15,15 @@ export function AIAssistant() {
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState("")
   const [isLoading, setIsLoading] = useState(false)
-  const [questionsRemaining, setQuestionsRemaining] = useState(3)
-  const [showLimitWarning, setShowLimitWarning] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
-
-  // Günlük soru limiti kontrolü
-  useEffect(() => {
-    const today = new Date().toDateString()
-    const storedDate = localStorage.getItem("aiQuestionsDate")
-    const storedCount = localStorage.getItem("aiQuestionsCount")
-
-    if (storedDate !== today) {
-      // Yeni gün, limiti sıfırla
-      localStorage.setItem("aiQuestionsDate", today)
-      localStorage.setItem("aiQuestionsCount", "3")
-      setQuestionsRemaining(3)
-    } else if (storedCount) {
-      setQuestionsRemaining(parseInt(storedCount, 10))
-    }
-  }, [])
 
   // Mesajları otomatik kaydır
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
   }, [messages])
 
-  const canAsk = questionsRemaining > 0
-
   const handleSend = async () => {
-    if (!input.trim() || !canAsk || isLoading) return
+    if (!input.trim() || isLoading) return
 
     const userMessage: Message = {
       id: Date.now().toString(),
@@ -55,64 +36,72 @@ export function AIAssistant() {
     setInput("")
     setIsLoading(true)
 
-    // Soru limitini güncelle
-    const newCount = questionsRemaining - 1
-    setQuestionsRemaining(newCount)
-    localStorage.setItem("aiQuestionsCount", newCount.toString())
+    try {
+      const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY
+      if (!apiKey) {
+        throw new Error("Gemini API key bulunamadı")
+      }
 
-    // Mock AI response (gerçek API entegrasyonu için placeholder)
-    setTimeout(() => {
+      const genAI = new GoogleGenerativeAI(apiKey)
+      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" })
+
+      const systemPrompt = `Sen Ehli Sünnet ve'l-Cemaat akaidine bağlı bir İslami yapay zeka asistanısın. Sadece İslami konularda (namaz, oruç, zekat, hac, iman, Kuran, hadis, fıkıh, İslam tarihi, ahlak vb.) sorulara yanıt ver.
+      
+      Yanıtların:
+      - Türkçe olmalı
+      - Ehli Sünnet alimlerinin (Ebu Hanife, Malik, Şafi'i, Ahmed bin Hanbel, İmam Gazali, İmam Nevevi, İmam Rabbani, İmam Kurtubi vb.) görüşlerine dayanmalı
+      - Kısa, net ve anlaşılır olmalı
+      - İslam dışı konularda yanıt vermeyi reddetmelisin
+      - Mümkün olduğunca alimlerin isimlerini ve eserlerini referans olarak vermelisin
+      - Ayet veya hadis referansı kullanırken güvenilir kaynaklardan (Buhari, Müslim, Tirmizi, Nesai, Ebu Davud, İbn Mace) almalısın
+      
+      Şii, Batıni, Deobandi veya diğer mezheplerin görüşlerini referans olarak kullanma. Sadece Ehli Sünnet alimlerinin görüşlerini aktar.`
+
+      const chat = model.startChat({
+        history: messages.map((m) => ({
+          role: m.role === "user" ? "user" : "model",
+          parts: [{ text: m.content }],
+        })),
+        systemInstruction: systemPrompt,
+      })
+
+      const result = await chat.sendMessage(userMessage.content)
+      const response = await result.response
+      const text = response.text()
+
       const assistantMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: "assistant",
-        content: getMockResponse(userMessage.content),
+        content: text,
         timestamp: new Date(),
       }
       setMessages((prev) => [...prev, assistantMessage])
+    } catch (error) {
+      console.error("Gemini API hatası:", error)
+      const errorMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        role: "assistant",
+        content: "Üzgünüm, bir hata oluştu. Lütfen daha sonra tekrar deneyin veya API anahtarınızı kontrol edin.",
+        timestamp: new Date(),
+      }
+      setMessages((prev) => [...prev, errorMessage])
+    } finally {
       setIsLoading(false)
-    }, 1500)
-  }
-
-  const getMockResponse = (question: string): string => {
-    const responses = [
-      "İslamiyet'te namazın beş vakit kılınması farzdır. Bu vakitler Sabah, Öğle, İkindi, Akşam ve Yatsı namazlarıdır.",
-      "Oruç, Ramazan ayında imsaktan güneş batışına kadar yemek, içmek ve cinsel ilişkiden uzak durmak demektir.",
-      "Zekat, zengin olan Müslümanların malının belirli bir kısmını yılda bir kez ihtiyaç sahiplerine vermeleridir.",
-      "Hac, İslam'ın beş şartından biridir ve maddi gücü olan Müslümanların hayatlarında bir kez Kabe'ye gitmeleri farzdır.",
-      "Kuran-ı Kerim, Allah tarafından Hz. Muhammed'e vahiy yoluyla gönderilen kutsal kitaptır.",
-    ]
-    return responses[Math.floor(Math.random() * responses.length)]
+    }
   }
 
   return (
     <section className="flex h-full flex-col pt-2">
-      {/* Başlık ve limit bilgisi */}
-      <div className="mb-4 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-            <Bot className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <div>
-            <h2 className="text-sm font-semibold text-foreground">İslami AI Asistan</h2>
-            <p className="text-xs text-muted-foreground">
-              İslami sorularınızı yanıtlayalım
-            </p>
-          </div>
+      {/* Başlık */}
+      <div className="mb-4 flex items-center gap-2">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+          <Bot className="h-5 w-5" aria-hidden="true" />
         </div>
-        <div className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
-          canAsk ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
-        }`}>
-          {canAsk ? (
-            <>
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              {questionsRemaining} soru kaldı
-            </>
-          ) : (
-            <>
-              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-              Limit doldu
-            </>
-          )}
+        <div>
+          <h2 className="text-sm font-semibold text-foreground">İslami AI Asistan</h2>
+          <p className="text-xs text-muted-foreground">
+            İslami sorularınızı yanıtlayalım
+          </p>
         </div>
       </div>
 
@@ -189,20 +178,16 @@ export function AIAssistant() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleSend()}
-          placeholder={canAsk ? "Sorunuzu yazın..." : "Günlük limit doldu"}
-          disabled={!canAsk || isLoading}
-          className={`flex-1 rounded-2xl border px-4 py-3 text-sm outline-none transition-colors ${
-            !canAsk
-              ? "border-border bg-muted text-muted-foreground cursor-not-allowed"
-              : "border-border bg-card text-foreground focus:border-primary"
-          }`}
+          placeholder="Sorunuzu yazın..."
+          disabled={isLoading}
+          className="flex-1 rounded-2xl border border-border bg-card px-4 py-3 text-sm text-foreground outline-none transition-colors focus:border-primary disabled:cursor-not-allowed disabled:opacity-50"
         />
         <button
           type="button"
           onClick={handleSend}
-          disabled={!canAsk || isLoading || !input.trim()}
+          disabled={isLoading || !input.trim()}
           className={`flex h-12 w-12 items-center justify-center rounded-2xl transition-colors ${
-            canAsk && input.trim() && !isLoading
+            input.trim() && !isLoading
               ? "bg-primary text-primary-foreground hover:bg-primary/90"
               : "bg-muted text-muted-foreground cursor-not-allowed"
           }`}
@@ -210,24 +195,6 @@ export function AIAssistant() {
           <Send className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
-
-      {/* Limit uyarısı */}
-      {!canAsk && (
-        <div className="mt-3 rounded-2xl border border-border bg-card px-4 py-3">
-          <div className="flex items-start gap-3">
-            <Lock className="mt-0.5 h-5 w-5 text-muted-foreground" aria-hidden="true" />
-            <div className="flex-1">
-              <p className="text-sm font-medium text-foreground">
-                Günlük soru limiti doldu
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Ücretsiz olarak günlük 3 soru hakkınız var. Daha fazla soru sormak
-                için premium abonelik alabilirsiniz.
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   )
 }
