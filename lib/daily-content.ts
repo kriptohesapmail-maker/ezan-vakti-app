@@ -40,6 +40,46 @@ export const ayetler: ContentItem[] = [
     text: "Bilesiniz ki kalpler ancak Allah'ı anmakla huzur bulur.",
     source: "Ra'd sûresi, 28. âyet",
   },
+  {
+    arabic: "وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا",
+    text: "Kim Allah'a karşı gelmekten sakınırsa, Allah ona bir çıkış yolu yollar.",
+    source: "Talaq sûresi, 2. âyet",
+  },
+  {
+    arabic: "إِنَّ اللَّهَ لَا يُغَيِّرُ مَا بِقَوْمٍ حَتَّىٰ يُغَيِّرُوا مَا بِأَنفُسِهِمْ",
+    text: "Şüphesiz Allah, bir toplum kendi durumlarını değiştirmedikçe, onların durumunu değiştirmez.",
+    source: "Ra'd sûresi, 11. âyet",
+  },
+  {
+    arabic: "وَأَحْسِنُوا ۛإِنَّ اللَّهَ يُحِبُّ الْمُحْسِنِينَ",
+    text: "İyilik yapın, çünkü Allah iyilik yapanları sever.",
+    source: "Bakara sûresi, 195. âyet",
+  },
+  {
+    arabic: "وَمَا عَلَيْكُمْ أَلَّا تَأْكُلُوا مِنْهُ إِذَا سُمِّيتَ",
+    text: "Üzerinde Allah'ın adı zikredildiği zaman ondan yemenizde size bir sakınca yoktur.",
+    source: "En'âm sûresi, 118. âyet",
+  },
+  {
+    arabic: "وَقُولُوا لِلنَّاسِ حُسْنًا",
+    text: "İnsanlara güzel söz söyleyin.",
+    source: "Bakara sûresi, 83. âyet",
+  },
+  {
+    arabic: "وَلَا تَسْتَوِي الْحَسَنَةُ وَلَا السَّيِّئَةُ",
+    text: "İyilik ve kötülük bir olmaz.",
+    source: "Fussilet sûresi, 34. âyet",
+  },
+  {
+    arabic: "إِنَّمَا يَتَقَبَّلُ اللَّهُ مِنَ الْمُتَّقِينَ",
+    text: "Allah, ancak takva sahiplerinden amelleri kabul eder.",
+    source: "Maide sûresi, 27. âyet",
+  },
+  {
+    arabic: "وَاصْبِرْ فَإِنَّ اللَّهَ لَا يُضِيعُ أَجْرَ الْمُحْسِنِينَ",
+    text: "Sabret, çünkü Allah iyilik yapanların mükafatını zayi etmez.",
+    source: "Yûsuf sûresi, 90. âyet",
+  },
 ]
 
 export const hadisler: ContentItem[] = [
@@ -70,6 +110,38 @@ export const hadisler: ContentItem[] = [
   {
     text: "Birbirinize hediye verin ki birbirinizi sevesiniz.",
     source: "Muvattâ, Hüsnü'l-hulk, 16",
+  },
+  {
+    text: "Kim iman edip de salih amel işlerse, Allah onun kötülüklerini örter.",
+    source: "Müslim, İmân, 16",
+  },
+  {
+    text: "Hiçbiriniz, kardeşi için sevmediği bir şeyi arzu etmesin.",
+    source: "Tirmizi, Kıyamet, 55",
+  },
+  {
+    text: "Mümin, müminin aynasıdır.",
+    source: "Ebu Davud, Edeb, 49",
+  },
+  {
+    text: "Allah'a en çok sevgili kimseler, en çok insanlara faydalı olanlardır.",
+    source: "Taberani, Mu'cemü'l-Evsat, 6/78",
+  },
+  {
+    text: "Cennet, kapılarından birinden girip, cehennemden birinden çıkmak isteyen kimse, cehenneme düşmesin.",
+    source: "Buhârî, Rikak, 24",
+  },
+  {
+    text: "Allah, sizin yüzlerinizi ve durumlarınızı değiştirmesin.",
+    source: "Müslim, Zekat, 84",
+  },
+  {
+    text: "Dünya, müminin hapishanesi ve kafirin cennetidir.",
+    source: "Müslim, Zühd, 41",
+  },
+  {
+    text: "İlim öğrenmek, her müslüman için farzdır.",
+    source: "İbn Mace, Mukaddime, 17",
   },
 ]
 
@@ -110,6 +182,46 @@ export const dualar: ContentItem[] = [
     text: "Allah'ım! Kalbimi nifaktan temizle.",
     source: "Beyhakî, Deavât",
   },
+  {
+    arabic: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ",
+    text: "Allah'ım! Mezar azabından sana sığınırım.",
+    source: "Müslim, Mesacid, 96",
+  },
+  {
+    arabic: "اللَّهُمَّ اغْفِرْ لِي ذَنْبِي كُلَّهُ",
+    text: "Allah'ım! Günahlarımı hepsini bağışla.",
+    source: "Müslim, Zikir, 98",
+  },
+  {
+    arabic: "رَبَّنَا وَسِّعْ لَنَا فِي الدُّنْيَا",
+    text: "Rabbimiz! Bize dünyada genişlik ver.",
+    source: "Taha sûresi, 131",
+  },
+  {
+    arabic: "اللَّهُمَّ لَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ",
+    text: "Allah'ım! Beni göz açıp kapayana kadar kendi kendime bırakma.",
+    source: "Tirmizi, Deavât, 110",
+  },
+  {
+    arabic: "رَبَّنَا تَقَبَّلْ مِنَّا إِنَّكَ أَنْتَ السَّمِيعُ الْعَلِيمُ",
+    text: "Rabbimiz! Bizden kabul et, şüphesiz Sen işiten ve bilensin.",
+    source: "Bakara sûresi, 127",
+  },
+  {
+    arabic: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْجَنَّةَ",
+    text: "Allah'ım! Senden cennet isterim.",
+    source: "Nesai, İsti'aze, 55",
+  },
+  {
+    arabic: "اللَّهُمَّ أَجِرْنِي مِنَ النَّارِ",
+    text: "Allah'ım! Beni cehennemden koru.",
+    source: "Buhârî, Deavât, 39",
+  },
+  {
+    arabic: "رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ",
+    text: "Rabbimiz! Eşlerimizden ve çocuklarımızdan bize göz aydınlığı olanlar ihsan et.",
+    source: "Furkan sûresi, 74",
+  },
 ]
 
 export const sozler: ContentItem[] = [
@@ -140,6 +252,38 @@ export const sozler: ContentItem[] = [
   {
     text: "İnsanların en hayırlısı, insanlara faydalı olandır.",
     source: "İmâm Mâlik",
+  },
+  {
+    text: "Sabır, imanın yarısıdır.",
+    source: "İmâm Ahmed bin Hanbel",
+  },
+  {
+    text: "Dünya, bir tarladır; ondan ne ekersen onu biçersin.",
+    source: "İmam Rabbani",
+  },
+  {
+    text: "İlim, ilim sahibiyle amel ederse süperdir, amel etmezse zararlıdır.",
+    source: "İmam Nevevi",
+  },
+  {
+    text: "Kalbin sahibi, Allah'tan başkasına kulluk etmez.",
+    source: "İmam Kurtubi",
+  },
+  {
+    text: "İman, kalp ile tasdik, dil ile ikrar ve amel ile iştirak etmektir.",
+    source: "İbn Kesir",
+  },
+  {
+    text: "İnsan, nefsini ıslah etmeden başkasını ıslah edemez.",
+    source: "İbn Hacer el-Askalani",
+  },
+  {
+    text: "Dünya, bir köprü gibidir; ondan geç, üzerinde konma.",
+    source: "Mevlana Celaleddin Rumi",
+  },
+  {
+    text: "Allah'ı unutan, kendini unutur.",
+    source: "Yunus Emre",
   },
 ]
 
